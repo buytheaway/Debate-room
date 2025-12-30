@@ -1,0 +1,51 @@
+// PostgreSQL schema
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model Room {
+  id        String    @id @default(cuid())
+  title     String
+  topic     String
+  format    String
+  status    String
+  settings  Json
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  agents    Agent[]
+  messages  Message[]
+}
+
+model Agent {
+  id            String   @id @default(cuid())
+  roomId        String
+  room          Room     @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  name          String
+  speaker       String
+  provider      String
+  model         String
+  rolePrompt    String
+  speakingOrder Int
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([roomId])
+}
+
+model Message {
+  id        String   @id @default(cuid())
+  roomId    String
+  room      Room     @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  speaker   String
+  content   String
+  meta      Json?
+  createdAt DateTime @default(now())
+
+  @@index([roomId, createdAt])
+}

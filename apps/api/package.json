@@ -1,0 +1,45 @@
+{
+  "name": "@debate-room/api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "dist/index.js",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "build": "tsup src/index.ts --format esm --dts --sourcemap --platform node",
+    "start": "node dist/index.js",
+    "lint": "eslint src --max-warnings=0",
+    "test": "cross-env NODE_ENV=test DATABASE_URL=file:./dev.test.db MOCK_PROVIDERS=true vitest run",
+    "pretest": "node -e \"require('fs').rmSync('dev.test.db',{force:true})\" && cross-env DATABASE_URL=file:./dev.test.db prisma generate --schema prisma/schema.sqlite.prisma && cross-env DATABASE_URL=file:./dev.test.db node scripts/setup-sqlite-db.cjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "format": "prettier --check .",
+    "prisma:generate": "prisma generate --schema prisma/schema.prisma",
+    "prisma:generate:sqlite": "prisma generate --schema prisma/schema.sqlite.prisma",
+    "prisma:migrate": "prisma migrate deploy --schema prisma/schema.prisma",
+    "prisma:db-push:sqlite": "prisma db push --schema prisma/schema.sqlite.prisma",
+    "prisma:studio": "prisma studio --schema prisma/schema.prisma"
+  },
+  "dependencies": {
+    "@debate-room/core": "workspace:*",
+    "@debate-room/providers": "workspace:*",
+    "@fastify/cors": "^9.0.1",
+    "@fastify/rate-limit": "^9.1.0",
+    "@fastify/sensible": "^5.5.0",
+    "@prisma/client": "^5.21.1",
+    "bullmq": "^5.16.0",
+    "cross-env": "^7.0.3",
+    "dotenv": "^16.4.5",
+    "fastify": "^4.28.1",
+    "ioredis": "^5.4.1",
+    "p-retry": "^6.2.1",
+    "pdfkit": "^0.15.0",
+    "pino-pretty": "^11.2.2",
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "prisma": "^5.21.1",
+    "tsup": "^8.2.4",
+    "tsx": "^4.16.2",
+    "vitest": "^2.1.3"
+  }
+}
